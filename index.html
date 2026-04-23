@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FC PRO MANAGER - ULTIMATE</title>
+    <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #020617;
+            --bg-panel: rgba(15, 23, 42, 0.7);
+            --bg-card: #1e293b;
+            --primary: #0ea5e9;
+            --primary-glow: rgba(14, 165, 233, 0.5);
+            --secondary: #6366f1;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --success: #10b981;
+            --token: #00cec9;
+            --train: #a855f7;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            
+            --tier-icon: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
+            --tier-toty: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+            --tier-gold: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            --tier-silver: linear-gradient(135deg, #e2e2e2 0%, #999999 100%);
+        }
+
+        * { box-sizing: border-box; user-select: none; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: var(--bg-base);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(14, 165, 233, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(168, 85, 247, 0.1) 0%, transparent 50%);
+            color: var(--text-main);
+            margin: 0; padding: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden;
+        }
+
+        #app {
+            width: 100%; max-width: 1200px; height: 95vh; max-height: 900px;
+            background: var(--bg-panel); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            display: flex; flex-direction: column; overflow: hidden;
+        }
+
+        header { display: flex; justify-content: space-between; align-items: center; padding: 15px 30px; background: rgba(0, 0, 0, 0.4); border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .logo { font-family: 'Oswald', sans-serif; font-size: 1.8rem; font-weight: 700; letter-spacing: 1px; background: linear-gradient(to right, #0ea5e9, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .currency-bar { display: flex; gap: 15px; }
+        .currency-item { background: rgba(255, 255, 255, 0.05); padding: 8px 16px; border-radius: 12px; display: flex; align-items: center; gap: 8px; font-weight: 700; border: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.9rem;}
+
+        .nav-bar { display: flex; background: rgba(0, 0, 0, 0.2); padding: 0 20px; overflow-x: auto; }
+        .nav-btn { padding: 15px 25px; background: none; border: none; color: var(--text-muted); font-size: 1rem; font-weight: 600; cursor: pointer; transition: 0.3s; position: relative; white-space: nowrap;}
+        .nav-btn:hover { color: #fff; }
+        .nav-btn.active { color: var(--primary); }
+        .nav-btn.active::after { content: ''; position: absolute; bottom: 0; left: 10%; width: 80%; height: 3px; background: var(--primary); border-radius: 3px 3px 0 0; box-shadow: 0 -2px 10px var(--primary-glow); }
+        .badge { position: absolute; top: 5px; right: 5px; background: var(--danger); width: 8px; height: 8px; border-radius: 50%; display: none; }
+
+        .main-content { flex: 1; overflow-y: auto; padding: 20px 30px; position: relative; }
+        .tab-pane { display: none; animation: fadeSlideUp 0.4s ease forwards; }
+        .tab-pane.active { display: block; }
+        @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .btn { padding: 12px 24px; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s; font-family: 'Pretendard', sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-primary { background: linear-gradient(135deg, #0ea5e9, #3b82f6); color: #fff; box-shadow: 0 4px 15px var(--primary-glow); }
+        .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px var(--primary-glow); }
+        .btn-primary:active:not(:disabled) { transform: translateY(1px); }
+        .btn-train { background: linear-gradient(135deg, #a855f7, #d946ef); color: #fff; box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4); }
+        .btn-gold { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; }
+        .btn-danger { background: #ef4444; color: #fff; }
+        .btn-danger:hover:not(:disabled) { background: #dc2626; }
+        .btn-dark { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+        .btn-dark:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
+        .btn:disabled { filter: grayscale(1); opacity: 0.5; cursor: not-allowed; }
+
+        /* 카드 컴포넌트 */
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 15px; }
+        
+        .fut-card {
+            width: 135px; height: 210px; position: relative; border-radius: 12px; cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); transform-style: preserve-3d;
+            display: flex; flex-direction: column; box-shadow: 0 10px 20px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1);
+        }
+        .fut-card:hover { transform: scale(1.05) translateY(-5px); z-index: 10; }
+        .fut-card::before { content: ''; position: absolute; inset: 0; border-radius: 12px; background: linear-gradient(125deg, transparent 20%, rgba(255,255,255,0.4) 40%, transparent 60%); background-size: 200% 200%; background-position: 200% 0; transition: 0.5s; z-index: 2; pointer-events: none; }
+        .fut-card:hover::before { background-position: -20% 100%; }
+
+        .card-bg-ICON { background: var(--tier-icon); } .card-bg-TOTY { background: var(--tier-toty); }
+        .card-bg-GOLD { background: var(--tier-gold); } .card-bg-SILVER { background: var(--tier-silver); }
+
+        .fc-top { display: flex; justify-content: space-between; padding: 8px 8px 0; z-index: 3; }
+        .fc-ovr { font-family: 'Oswald', sans-serif; font-size: 1.6rem; font-weight: 700; line-height: 1; color: #fff; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+        .fc-pos { font-size: 0.85rem; font-weight: 700; color: rgba(255,255,255,0.9); }
+        
+        .fc-image { flex: 1; display: flex; justify-content: center; align-items: flex-end; z-index: 1; position: relative;}
+        .fc-image-silhouette { font-size: 3.5rem; filter: drop-shadow(0px 10px 5px rgba(0,0,0,0.5)); margin-bottom: -5px;}
+        
+        .fc-bottom { background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.5) 60%, transparent 100%); padding: 5px 8px 8px; border-radius: 0 0 12px 12px; z-index: 3; }
+        .fc-name { text-align: center; font-weight: 700; font-size: 0.8rem; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff;}
+        .fc-stars { text-align: center; color: #fbbf24; font-size: 0.6rem; margin-bottom: 2px; letter-spacing: 1px; min-height: 12px;}
+        
+        .fc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; font-size: 0.6rem; color: #cbd5e1; }
+        .fc-stats div { display: flex; justify-content: space-between; padding: 0 2px;}
+        .fc-stats strong { color: #fff; }
+
+        .enhance-tag { position: absolute; top: -6px; right: -6px; background: #000; border: 2px solid; padding: 2px 6px; border-radius: 8px; font-weight: 900; z-index: 5; font-size: 0.8rem; }
+        .eh-low { color: #fff; border-color: #fff; } .eh-mid { color: #10b981; border-color: #10b981; }
+        .eh-high { color: #8b5cf6; border-color: #8b5cf6; } .eh-max { color: #ef4444; border-color: #ef4444; box-shadow: 0 0 10px #ef4444; animation: pulseRed 1.5s infinite; }
+
+        .card-actions { position: absolute; inset: 0; background: rgba(0,0,0,0.8); border-radius: 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; opacity: 0; transition: 0.2s; z-index: 10; backdrop-filter: blur(2px); }
+        .fut-card:hover .card-actions { opacity: 1; }
+        .action-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3); color: #fff; padding: 6px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; width: 85%; font-weight: bold; transition: 0.2s;}
+        .action-btn:hover { background: var(--primary); border-color: var(--primary); }
+        .action-btn-train:hover { background: var(--train); border-color: var(--train); }
+        .action-btn-danger:hover { background: var(--danger); border-color: var(--danger); }
+
+        /* 상점 리스트 */
+        .shop-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 15px; }
+        .shop-item { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 20px; display: flex; justify-content: space-between; align-items: center; transition: 0.3s; }
+        .shop-item:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.2); }
+        .shop-info { display: flex; align-items: center; gap: 15px; }
+        .shop-icon { font-size: 2.5rem; background: rgba(0,0,0,0.3); width: 60px; height: 60px; display: flex; justify-content: center; align-items: center; border-radius: 16px; }
+        .shop-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 2px; color: #fff; }
+        .shop-desc { font-size: 0.85rem; color: var(--text-muted); }
+
+        /* 대시보드 */
+        .league-banner { background: linear-gradient(135deg, #1e1b4b, #312e81); border-radius: 16px; padding: 30px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 30px; border: 1px solid rgba(99, 102, 241, 0.3); position: relative; overflow: hidden; }
+        .league-info h2 { margin: 0 0 10px 0; font-size: 2rem; color: #fff; text-transform: uppercase; font-family: 'Oswald', sans-serif;}
+        .league-info p { margin: 0; color: #c7d2fe; font-size: 1.1rem; }
+        .lp-bar-container { background: rgba(0,0,0,0.5); height: 12px; border-radius: 6px; width: 300px; margin-top: 15px; overflow: hidden; position: relative;}
+        .lp-bar { background: var(--primary); height: 100%; width: 0%; transition: 1s ease; box-shadow: 0 0 10px var(--primary); }
+        .synergy-tag { font-size: 0.8rem; background: rgba(255,215,0,0.1); color: var(--gold); padding: 4px 10px; border-radius: 12px; border: 1px solid var(--gold); display: inline-block; margin: 2px; }
+
+        /* 매치 시뮬레이션 엔진 */
+        .engine-container { background: #0f172a; border-radius: 16px; border: 1px solid #334155; overflow: hidden; display: flex; flex-direction: column; height: 100%; min-height: 500px;}
+        .engine-header { background: #020617; padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; }
+        .team-block { display: flex; flex-direction: column; align-items: center; width: 30%; }
+        .team-name { font-size: 1.2rem; font-weight: 700; margin-bottom: 5px; }
+        .team-ovr { font-size: 0.85rem; color: var(--text-muted); background: rgba(255,255,255,0.1); padding: 2px 10px; border-radius: 10px; }
+        .score-block { display: flex; align-items: center; gap: 20px; }
+        .score-num { font-family: 'Oswald', sans-serif; font-size: 3.5rem; font-weight: 700; color: #fff; line-height: 1; }
+        .match-time { font-family: 'Oswald', sans-serif; font-size: 1.5rem; color: var(--primary); }
+        
+        .engine-body { display: flex; flex: 1; overflow: hidden; flex-direction: column;}
+        @media(min-width: 768px) { .engine-body { flex-direction: row; } }
+        
+        .pitch-view { flex: 2; background: repeating-linear-gradient(0deg, #064e3b, #064e3b 40px, #065f46 40px, #065f46 80px); position: relative; border-right: 1px solid #1e293b; display: flex; justify-content: center; align-items: center;}
+        .pitch-lines { width: 90%; height: 90%; border: 2px solid rgba(255,255,255,0.3); border-radius: 10px; position: absolute; }
+        .pitch-center { width: 80px; height: 80px; border: 2px solid rgba(255,255,255,0.3); border-radius: 50%; position: absolute; }
+        .sim-ball-2d { width: 16px; height: 16px; background: #fff; border-radius: 50%; position: absolute; z-index: 10; transition: all 0.4s ease-out; box-shadow: 0 5px 10px rgba(0,0,0,0.5); }
+        
+        .stats-view { flex: 1; background: rgba(0,0,0,0.3); padding: 20px; display: flex; flex-direction: column; gap: 15px;}
+        .stat-row { margin-bottom: 5px; }
+        .stat-title { display: flex; justify-content: space-between; font-size: 0.8rem; color: #94a3b8; margin-bottom: 5px; }
+        .stat-bar-bg { width: 100%; height: 6px; background: #334155; border-radius: 4px; display: flex; overflow: hidden; }
+        .stat-bar-fill-my { background: var(--primary); height: 100%; transition: 0.3s; }
+        .stat-bar-fill-enemy { background: #ef4444; height: 100%; transition: 0.3s; }
+        
+        .match-logs { flex: 1; min-height: 100px; overflow-y: auto; font-size: 0.85rem; line-height: 1.5; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;}
+        .ml-goal { color: var(--gold); font-weight: bold; } .ml-danger { color: #ef4444; } .ml-system { color: #94a3b8; } .ml-tactic { color: var(--success); font-weight: bold; }
+
+        .tactic-active-atk { border: 2px solid var(--primary) !important; color: var(--primary) !important; background: rgba(14, 165, 233, 0.1) !important;}
+        .tactic-active-def { border: 2px solid var(--danger) !important; color: var(--danger) !important; background: rgba(239, 68, 68, 0.1) !important;}
+
+        /* 모달 오버레이 */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); z-index: 1000; justify-content: center; align-items: center; flex-direction: column; opacity: 0; transition: opacity 0.3s;}
+        .modal-overlay.show { display: flex; opacity: 1; }
+        .modal-content { background: var(--bg-card); padding: 30px; border-radius: 24px; border: 1px solid #334155; max-width: 90%; text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.5); transform: scale(0.9); transition: 0.3s;}
+        .modal-overlay.show .modal-content { transform: scale(1); }
+        
+        .pack-results { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin-top: 30px; max-height: 60vh; overflow-y: auto; padding: 20px; width: 100%;}
+        .pack-card-wrap { transform: scale(0); animation: popIn 0.4s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popIn { to { transform: scale(1.1); margin: 0 5px;} }
+
+        .enhance-view-wrap .fut-card { pointer-events: none; transform: none; box-shadow: none; margin: 0 auto;}
+
+        /* 훈련 미니게임 전용 UI */
+        .train-minigame-area { background: rgba(0,0,0,0.4); padding: 20px; border-radius: 16px; margin: 20px 0; border: 1px solid rgba(168, 85, 247, 0.3); }
+        .train-bar-bg { width: 100%; height: 30px; border-radius: 15px; border: 2px solid #fff; position: relative; margin: 20px 0; overflow: hidden; background: linear-gradient(to right, #ef4444 0%, #ef4444 30%, #f59e0b 30%, #f59e0b 45%, #10b981 45%, #10b981 55%, #f59e0b 55%, #f59e0b 70%, #ef4444 70%, #ef4444 100%); box-shadow: inset 0 0 10px rgba(0,0,0,0.5);}
+        .train-cursor { width: 6px; height: 40px; background: #fff; position: absolute; top: -5px; left: 0%; box-shadow: 0 0 10px #fff; border-radius: 3px; z-index: 10;}
+        .train-zone-label { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: bold; color: #fff; text-shadow: 1px 1px 2px #000; padding: 0 10px;}
+
+        #loading-screen { position: fixed; inset: 0; background: var(--bg-base); z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .loader { width: 50px; height: 50px; border: 5px solid #334155; border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* 시각적 피드백 효과 (오류 수정 핵심) */
+        @keyframes flashText { 0% { transform: scale(1.5); filter: brightness(2); color: #fff; } 100% { transform: scale(1); filter: brightness(1); } }
+        .flash-update { animation: flashText 0.5s ease; display: inline-block; }
+
+        @keyframes pulseGold { from { opacity: 0.8; transform: scale(0.95); } to { opacity: 1; transform: scale(1.05); } }
+        
+        .text-gradient { background: linear-gradient(to right, #0ea5e9, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .text-gold { color: var(--gold); }
+    </style>
+</head>
+<body>
+
+<div id="loading-screen">
+    <div class="loader"></div>
+    <h2 class="text-gradient">FC PRO MANAGER</h2>
+    <p style="color: #94a3b8;">클라우드 데이터를 동기화 중입니다...</p>
+</div>
+
+<!-- 전설 등장 효과 -->
+<div id="icon-alert" style="display: none; position: fixed; inset: 0; background: radial-gradient(circle, rgba(255,215,0,0.4) 0%, rgba(0,0,0,0.9) 100%); z-index: 10000; justify-content: center; align-items: center; flex-direction: column;">
+    <div style="font-size: 5rem; font-family: 'Oswald', sans-serif; font-weight: 900; color: #fff; text-shadow: 0 0 40px var(--gold); animation: pulseGold 0.5s infinite alternate;">LEGENDARY PLAYER</div>
+    <div style="font-size: 1.5rem; color: var(--gold); margin-top: 10px; font-weight: bold;">전설의 선수를 획득했습니다!</div>
+</div>
+
+<div id="app">
+    <header>
+        <div class="logo">FC PRO MGR</div>
+        <div class="currency-bar">
+            <div class="currency-item" title="코인 (상점 및 강화용)"><span>💰</span> <span id="ui-coins">0</span></div>
+            <div class="currency-item" title="강화 토큰 (한계 돌파용)"><span>⚡</span> <span id="ui-tokens" style="color: var(--token);">0</span></div>
+            <div class="currency-item" title="훈련 토큰 (스탯 훈련용)"><span>🎯</span> <span id="ui-traintokens" style="color: var(--train);">0</span></div>
+            <button id="btn-save" class="btn btn-dark" style="padding: 6px 12px; font-size: 0.8rem;" onclick="manualSave()">저장됨</button>
+        </div>
+    </header>
+
+    <nav class="nav-bar">
+        <button class="nav-btn active" onclick="switchTab('tab-dashboard')">대시보드</button>
+        <button class="nav-btn" onclick="switchTab('tab-squad')">스쿼드 관리</button>
+        <button class="nav-btn" onclick="switchTab('tab-train')">🎯 집중 훈련소</button>
+        <button class="nav-btn" onclick="switchTab('tab-enhance')">⚡ 한계 돌파</button>
+        <button class="nav-btn" onclick="switchTab('tab-store')">🛒 상점 <span class="badge" id="badge-store"></span></button>
+        <button class="nav-btn" onclick="switchTab('tab-inventory')">📦 보관함 <span class="badge" id="badge-inv"></span></button>
+        <button class="nav-btn" onclick="switchTab('tab-match')" style="color: var(--primary);">🏟️ 시뮬레이션 매치</button>
+    </nav>
+
+    <div class="main-content">
+        <!-- 1. 대시보드 -->
+        <div id="tab-dashboard" class="tab-pane active">
+            <div class="league-banner">
+                <div class="league-info">
+                    <p>현재 소속 리그</p>
+                    <h2 id="ui-league-name">AMATEUR DIV 10</h2>
+                    <div style="display:flex; align-items:center; gap:15px;">
+                        <span style="font-weight:bold; color:var(--primary);" id="ui-lp">0 LP</span>
+                        <span style="font-size:0.9rem; color:#94a3b8;">/ <span id="ui-lp-next">100</span> 승급까지</span>
+                    </div>
+                    <div class="lp-bar-container"><div class="lp-bar" id="ui-lp-bar"></div></div>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-size: 3rem; font-weight: 900; color: #fff; text-shadow: 0 0 20px rgba(255,255,255,0.5);" id="ui-dash-ovr">0</div>
+                    <div style="color: #94a3b8; font-weight: bold;">TEAM OVR</div>
+                </div>
+            </div>
+
+            <h3 style="margin-bottom: 15px;">일일 미션 및 인프라</h3>
+            <div class="shop-list" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
+                <div class="shop-item" style="flex-direction: column; align-items: flex-start; gap: 10px;">
+                    <div style="font-weight:bold; color:var(--primary);">14일 특별 출석 보상</div>
+                    <div id="daily-desc" style="color:#94a3b8; font-size:0.9rem;">매일 접속하고 보상을 받으세요.</div>
+                    <button id="btn-daily-claim" class="btn btn-primary" style="width:100%; margin-top:auto;" onclick="claimDaily()">보상 수령하기</button>
+                </div>
+                <div class="shop-item" style="flex-direction: column; align-items: flex-start; gap: 10px;">
+                    <div style="font-weight:bold; color:var(--accent);">스쿼드 라커룸 확장</div>
+                    <div style="color:#94a3b8; font-size:0.9rem;">보유 선수: <span id="ui-squad-cnt">0</span>/<span id="ui-squad-max">50</span>명</div>
+                    <button class="btn btn-gold" style="width:100%; margin-top:auto;" onclick="expandStorage()">+10칸 확장 (500 강화토큰)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. 스쿼드 관리 -->
+        <div id="tab-squad" class="tab-pane">
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom: 15px;">
+                <h2 style="margin:0;">STARTING 11 <span style="font-size:1rem; color:var(--text-muted); font-weight:normal;" id="ui-starter-cnt">(0/11)</span></h2>
+                <div style="text-align:right;" id="ui-synergy"></div>
+            </div>
+            <div class="card-grid" id="ui-starting-grid" style="min-height: 230px; border: 1px dashed rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; margin-bottom: 30px;"></div>
+            
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 15px;">
+                <h2 style="margin:0; color: var(--text-muted);">RESERVES (보유 선수)</h2>
+                <button class="btn btn-danger" style="padding: 8px 16px; font-size: 0.9rem;" onclick="sellAllReserves()">🗑️ 일괄 방출 (코인 획득)</button>
+            </div>
+            <div class="card-grid" id="ui-reserve-grid"></div>
+        </div>
+
+        <!-- 3. 집중 훈련소 -->
+        <div id="tab-train" class="tab-pane">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="margin:0; color: var(--train);">🎯 스탯 집중 훈련소</h2>
+                <button class="btn btn-dark" onclick="switchTab('tab-store')">훈련 토큰 구매하기</button>
+            </div>
+            <p style="color: var(--text-muted); margin-bottom: 30px;">타이밍 미니게임을 통해 선수의 모든 스탯을 영구적으로 상승시킵니다!</p>
+            <div class="card-grid" id="ui-train-grid"></div>
+        </div>
+
+        <!-- 4. 선수 강화 -->
+        <div id="tab-enhance" class="tab-pane">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="margin:0; color: var(--token);">⚡ 선수 한계 돌파</h2>
+                <button class="btn btn-dark" onclick="switchTab('tab-store')">강화 토큰 구매하기</button>
+            </div>
+            <p style="color: var(--text-muted); margin-bottom: 30px;">확률에 기대어 OVR을 크게 올립니다. <span style="color: var(--danger);">실패 시 강화 수치가 하락합니다.</span></p>
+            <div class="card-grid" id="ui-enhance-grid"></div>
+        </div>
+
+        <!-- 5. 상점 -->
+        <div id="tab-store" class="tab-pane">
+            <h2 style="color: var(--primary); margin-top:0;">재화 상점</h2>
+            <div class="shop-list" style="margin-bottom: 30px;">
+                <div class="shop-item">
+                    <div class="shop-info"><div class="shop-icon">⚡</div><div><div class="shop-title">강화 토큰 100개</div><div class="shop-desc">한계 돌파 전용 재화</div></div></div>
+                    <button class="btn btn-dark" onclick="buyTokens('enhance', 1000)">💰 1,000 코인</button>
+                </div>
+                <div class="shop-item">
+                    <div class="shop-info"><div class="shop-icon">🎯</div><div><div class="shop-title">훈련 토큰 100개</div><div class="shop-desc">집중 훈련 전용 재화</div></div></div>
+                    <button class="btn btn-dark" onclick="buyTokens('train', 1500)">💰 1,500 코인</button>
+                </div>
+            </div>
+            <h2 style="color: var(--gold);">패키지 상점</h2>
+            <div class="shop-list" id="ui-store-list"></div>
+        </div>
+
+        <!-- 6. 보관함 -->
+        <div id="tab-inventory" class="tab-pane">
+            <h2 style="color: var(--gold); margin-top:0;">나의 아이템 보관함</h2>
+            <div class="shop-list" id="ui-inv-list"></div>
+        </div>
+
+        <!-- 7. 매치 시뮬레이션 -->
+        <div id="tab-match" class="tab-pane" style="height: 100%; display: flex; flex-direction: column;">
+            <div id="match-ready-view" style="text-align: center; padding: 50px;">
+                <h2 style="font-size: 2.5rem; margin-bottom: 10px;" class="text-gradient">PRO SIMULATION ENGINE</h2>
+                <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 40px;">감독님의 전술 지시가 승부를 결정짓습니다. 승리하여 훈련 토큰과 박스를 획득하세요!</p>
+                <button class="btn btn-primary" style="font-size: 1.5rem; padding: 20px 40px; border-radius: 50px;" onclick="initMatch()">⚽ 공식 리그 매치 시작</button>
+            </div>
+
+            <div id="match-engine-view" class="engine-container" style="display: none;">
+                <div class="engine-header">
+                    <div class="team-block"><div class="team-name text-gradient">MY TEAM</div><div class="team-ovr">OVR <span id="sim-ovr-my">0</span></div></div>
+                    <div class="score-block"><div class="score-num" id="sim-score-my">0</div><div class="match-time" id="sim-time">00'</div><div class="score-num" id="sim-score-enemy">0</div></div>
+                    <div class="team-block"><div class="team-name" style="color: #ef4444;">OPPONENT</div><div class="team-ovr">OVR <span id="sim-ovr-enemy">0</span></div></div>
+                </div>
+                <div class="engine-body">
+                    <div class="pitch-view">
+                        <div class="pitch-lines"></div><div class="pitch-center"></div><div class="sim-ball-2d" id="sim-ball"></div>
+                    </div>
+                    <div class="stats-view">
+                        <div class="stat-row"><div class="stat-title"><span>점유율 (%)</span><span><span id="stat-pos-my">50</span> - <span id="stat-pos-en">50</span></span></div><div class="stat-bar-bg"><div class="stat-bar-fill-my" id="bar-pos-my" style="width: 50%;"></div><div class="stat-bar-fill-enemy" id="bar-pos-en" style="width: 50%;"></div></div></div>
+                        <div class="stat-row"><div class="stat-title"><span>슈팅</span><span><span id="stat-sho-my">0</span> - <span id="stat-sho-en">0</span></span></div><div class="stat-bar-bg"><div class="stat-bar-fill-my" id="bar-sho-my" style="width: 50%;"></div><div class="stat-bar-fill-enemy" id="bar-sho-en" style="width: 50%;"></div></div></div>
+                        <div class="match-logs" id="sim-logs"><span class="ml-system">선수들이 경기장에 입장합니다...</span><br></div>
+                        <div style="display:flex; gap:10px; margin-top: 10px;">
+                            <button class="btn btn-dark" style="flex:1; font-size:0.8rem; padding: 8px;" id="btn-tac-atk" onclick="setTactic('atk')">공격 집중</button>
+                            <button class="btn btn-dark" style="flex:1; font-size:0.8rem; padding: 8px;" id="btn-tac-def" onclick="setTactic('def')">수비 강화</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="match-result-overlay" style="display:none; position:absolute; inset:0; background:rgba(0,0,0,0.9); z-index:20; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+                    <h1 id="res-title" style="font-size:4rem; margin:0;">VICTORY</h1>
+                    <p id="res-desc" style="font-size:1.2rem; color:var(--text-muted); margin-bottom: 30px;">보상을 획득했습니다.</p>
+                    <div style="display:flex; gap:20px; font-size:1.3rem; font-weight:bold; margin-bottom:30px;">
+                        <span class="text-gold" id="res-coin">+0 코인</span>
+                        <span style="color:var(--token);" id="res-token">+0 강화토큰</span>
+                        <span style="color:var(--train);" id="res-train">+0 훈련토큰</span>
+                        <span style="color:var(--primary);" id="res-lp">+0 LP</span>
+                    </div>
+                    <button class="btn btn-primary" style="padding: 15px 40px; font-size: 1.2rem;" onclick="endMatch()">확인</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- 모달 1: 팩 개봉 -->
+<div class="modal-overlay" id="modal-pack">
+    <div style="display:flex; flex-direction:column; height:100%; width:100%; justify-content:center; align-items:center;">
+        <h2 style="font-size: 2.5rem; letter-spacing:2px; text-shadow: 0 0 20px rgba(255,255,255,0.5);" id="pack-title">PACK OPENED</h2>
+        <div class="pack-results" id="pack-cards-container"></div>
+        <button class="btn btn-dark mt-4" style="padding: 12px 40px;" onclick="closeModal('modal-pack')">확인</button>
+    </div>
+</div>
+
+<!-- 모달 2: 선수 한계 돌파 (강화) -->
+<div class="modal-overlay" id="modal-enhance">
+    <div class="modal-content" style="width: 500px;">
+        <h2 style="margin-top:0; color: var(--token);">선수 한계 돌파</h2>
+        <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.3); padding:20px; border-radius:16px; margin: 20px 0;">
+            <div id="eh-card-left" class="enhance-view-wrap" style="transform: scale(0.9);"></div>
+            <div style="font-size: 2rem; color: var(--text-muted);">▶</div>
+            <div id="eh-card-right" class="enhance-view-wrap" style="transform: scale(0.9);"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size: 1.1rem; margin-bottom: 10px;"><span>성공 확률</span> <strong id="eh-rate" style="color:var(--success);">0%</strong></div>
+        <div style="display:flex; justify-content:space-between; font-size: 1.1rem; margin-bottom: 20px;"><span>필요 재화</span> <strong id="eh-cost" style="color:var(--token);">0 강화 토큰</strong></div>
+        <button id="btn-do-enhance" class="btn btn-primary" style="width:100%; padding: 15px;" onclick="attemptEnhance()">강화 시도</button>
+        <button class="btn btn-dark" style="width:100%; margin-top: 10px;" onclick="closeModal('modal-enhance')">닫기</button>
+    </div>
+</div>
+
+<!-- 모달 3: 스탯 집중 훈련 (미니게임) -->
+<div class="modal-overlay" id="modal-train">
+    <div class="modal-content" style="width: 600px;">
+        <h2 style="margin-top:0; color: var(--train);">🎯 집중 훈련 타이밍 게임</h2>
+        <p style="color: var(--text-muted);">바가 초록색(대성공) 또는 노란색(성공) 영역에 있을 때 멈추세요!</p>
+        
+        <div style="display:flex; justify-content:center; margin: 20px 0;">
+            <div id="tr-card-view" class="enhance-view-wrap" style="transform: scale(0.9);"></div>
+        </div>
+
+        <div class="train-minigame-area">
+            <div class="train-zone-label"><span>실패</span><span>성공</span><span style="color:var(--success);">대성공!</span><span>성공</span><span>실패</span></div>
+            <div class="train-bar-bg">
+                <div class="train-cursor" id="train-cursor"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size: 1.1rem; margin-top: 15px;">
+                <span>1회 훈련 비용</span> <strong style="color:var(--train);">50 훈련 토큰</strong>
+            </div>
+        </div>
+
+        <button id="btn-train-action" class="btn btn-train" style="width:100%; padding: 15px; font-size: 1.2rem;" onclick="actionTrainGame()">훈련 시작 (50 토큰)</button>
+        <button id="btn-train-close" class="btn btn-dark" style="width:100%; margin-top: 10px;" onclick="closeTrainModal()">나가기</button>
+    </div>
+</div>
+
+<!-- 커스텀 알림 모달 (브라우저 alert/confirm 대체용) -->
+<div class="modal-overlay" id="custom-alert-modal" style="z-index: 9999;">
+    <div class="modal-content" style="width: 400px;">
+        <h2 id="custom-alert-title" style="margin-top:0; color: var(--primary);">알림</h2>
+        <p id="custom-alert-msg" style="color: var(--text-main); margin-bottom: 25px; white-space: pre-line; line-height: 1.5; font-size: 1.1rem;"></p>
+        <div style="display:flex; gap:10px;">
+            <button id="custom-alert-confirm" class="btn btn-primary" style="flex:1; padding: 15px;">확인</button>
+            <button id="custom-alert-cancel" class="btn btn-dark" style="flex:1; padding: 15px; display:none;">취소</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    let userId = null;
+
+    // --- State Models ---
+    let state = {
+        coins: 15000,
+        tokens: 1000,     
+        trainTokens: 500, 
+        cash: 0,
+        lp: 0,
+        maxSquadSize: 50,
+        lastDailyReq: '',
+        attendanceDay: 0
+    };
+    let inventory = {};
+    let squad = [];
+
+    // --- Data Definitions ---
+    const DAILY_REWARDS = [
+        { day: 1, type: 'coin', amount: 1000, desc: '1,000 코인' },
+        { day: 2, type: 'coin', amount: 2000, desc: '2,000 코인' },
+        { day: 3, type: 'token', amount: 50, desc: '50 강화 토큰' },
+        { day: 4, type: 'coin', amount: 3000, desc: '3,000 코인' },
+        { day: 5, type: 'trainToken', amount: 100, desc: '100 훈련 토큰' },
+        { day: 6, type: 'box', boxId: 'b1', desc: '베이직 팩 1개' },
+        { day: 7, type: 'mixed', coin: 0, token: 200, boxId: 'b2', desc: '프리미엄 팩 1개 + 200 토큰' },
+        { day: 8, type: 'coin', amount: 5000, desc: '5,000 코인' },
+        { day: 9, type: 'trainToken', amount: 200, desc: '200 훈련 토큰' },
+        { day: 10, type: 'box', boxId: 'b3', desc: '마스터 팩 1개' },
+        { day: 11, type: 'coin', amount: 8000, desc: '8,000 코인' },
+        { day: 12, type: 'token', amount: 500, desc: '500 강화 토큰' },
+        { day: 13, type: 'box', boxId: 'b4', desc: '베이직 10+1 팩 1개' },
+        { day: 14, type: 'mixed', coin: 10000, token: 1000, boxId: 'b6', desc: '스페셜 확정 팩 + 1,000 강화토큰' }
+    ];
+
+    const TIERS = [
+        { name: "AMATEUR DIV 10", req: 0 }, { name: "AMATEUR DIV 9", req: 100 }, { name: "AMATEUR DIV 8", req: 200 },
+        { name: "PRO DIV 3", req: 400 }, { name: "PRO DIV 2", req: 700 }, { name: "PRO DIV 1", req: 1000 },
+        { name: "WORLD CLASS", req: 1500 }, { name: "CHAMPION", req: 2500 }, { name: "SUPER CHAMPION", req: 5000 }
+    ];
+
+    const BOXES = [
+        { id: 'b1', name: '베이직 팩', desc: '실버~골드 선수 등장', cost: 500, curr: 'coins', pulls: 1, rates: {ICON:0, TOTY:0, GOLD:20, SILVER:80} },
+        { id: 'b2', name: '프리미엄 팩', desc: '골드 이상 확률업', cost: 2000, curr: 'coins', pulls: 1, rates: {ICON:1, TOTY:5, GOLD:60, SILVER:34} },
+        { id: 'b3', name: '마스터 팩', desc: '전설의 선수 획득 찬스', cost: 10000, curr: 'coins', pulls: 1, rates: {ICON:5, TOTY:25, GOLD:70, SILVER:0} },
+        { id: 'b4', name: '베이직 10+1 팩', desc: '11명 대량 영입', cost: 5000, curr: 'coins', pulls: 11, rates: {ICON:0, TOTY:0, GOLD:20, SILVER:80} },
+        { id: 'b5', name: '프리미엄 10+1 팩', desc: '안정적인 스쿼드 보강', cost: 20000, curr: 'coins', pulls: 11, rates: {ICON:1, TOTY:5, GOLD:60, SILVER:34} },
+        { id: 'b6', name: '스페셜 확정 팩', desc: 'TOTY 이상 100% 확정', cost: 25000, curr: 'coins', pulls: 1, rates: {ICON:20, TOTY:80, GOLD:0, SILVER:0} } 
+    ];
+
+    // 스탯 생성 함수 복구 완료
+    const generateStats = (pos, ovr) => {
+        let p=ovr-3+Math.floor(Math.random()*6), s=ovr-5+Math.floor(Math.random()*10), a=ovr-3+Math.floor(Math.random()*6), d=ovr-2+Math.floor(Math.random()*5), df=ovr-30+Math.floor(Math.random()*20), ph=ovr-5+Math.floor(Math.random()*10);
+        if(['ST','CF','LW','RW'].includes(pos)) { s=ovr+2; df=ovr-40; }
+        if(['CM','CAM','CDM','RM','LM'].includes(pos)) { a=ovr+3; d=ovr+1; df=ovr-15; }
+        if(['CB','LB','RB'].includes(pos)) { df=ovr+4; ph=ovr+2; s=ovr-40; a=ovr-10; }
+        if(pos==='GK') { p=ovr-40; s=ovr-50; a=ovr-20; d=ovr-20; df=ovr+5; ph=ovr-10; }
+        return { pac: Math.max(10,p), sho: Math.max(10,s), pas: Math.max(10,a), dri: Math.max(10,d), def: Math.max(10,df), phy: Math.max(10,ph) };
+    };
+
+    const positions = ['ST','LW','RW','CAM','CM','CDM','CB','LB','RB','GK'];
+    const playersDB = [];
+    const pNames = ["호나우두","펠레","지단","말디니","차범근","메시","호날두","음바페","홀란","손흥민","더브라위너","반다이크","알리송","김민재","이강인"];
+    pNames.forEach((n, i) => {
+        let tier = i<5?"ICON":i<10?"TOTY":i<14?"GOLD":"SILVER";
+        let ovr = tier==="ICON"?112:tier==="TOTY"?107:tier==="GOLD"?95:80;
+        playersDB.push({name:n, tier, pos:positions[i%positions.length], baseOvr:ovr, ...generateStats(positions[i%positions.length], ovr)});
+    });
+    for(let i=0; i<200; i++) {
+        let r=Math.random(), tier=r<0.01?"ICON":r<0.05?"TOTY":r<0.3?"GOLD":"SILVER";
+        let ovr=tier==="ICON"?110:tier==="TOTY"?105:tier==="GOLD"?85+Math.floor(Math.random()*10):65+Math.floor(Math.random()*15);
+        let pos = positions[Math.floor(Math.random()*positions.length)];
+        playersDB.push({name:`프로선수 ${i}`, tier, pos:pos, baseOvr:ovr, ...generateStats(pos, ovr)});
+    }
+
+    // --- Firebase Logic ---
+    const initApp = async () => {
+        try {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) await signInWithCustomToken(auth, __initial_auth_token);
+            else await signInAnonymously(auth);
+        } catch (e) { console.error(e); }
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+        if (user) { 
+            userId = user.uid; 
+            await loadData(); 
+        }
+    });
+
+    async function loadData() {
+        try {
+            const docSnap = await getDoc(doc(db, 'artifacts', appId, 'users', userId, 'fc_pro', 'save4')); 
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                state = { ...state, ...data.state };
+                if (state.trainTokens === undefined) state.trainTokens = 500;
+                inventory = data.inventory || {};
+                
+                squad = (data.squad || []).map(p => {
+                    let sp = (p.pac !== undefined && !isNaN(p.pac)) ? p : { ...p, ...generateStats(p.pos, p.baseOvr || 70) };
+                    let isStarter = sp.isStart || sp.isStarting || false;
+                    return { 
+                        ...sp, 
+                        uid: sp.uid || Math.random().toString(36).substring(2,9), 
+                        enhance: sp.enhance || 0, 
+                        train: sp.train || 0, 
+                        isStart: isStarter 
+                    };
+                });
+            } else {
+                inventory = {'b1': 3, 'b2': 1}; 
+                await saveData();
+            }
+        } catch (e) { 
+            console.error("Data Load Error:", e);
+            inventory = {'b1': 3, 'b2': 1};
+            squad = [];
+        } finally {
+            document.getElementById('loading-screen').style.display = 'none'; 
+            document.getElementById('btn-save').innerText = "저장됨"; 
+            refreshAllUI();
+        }
+    }
+
+    async function saveData() {
+        if (!userId) return;
+        const btn = document.getElementById('btn-save'); btn.innerText = "저장 중...";
+        try {
+            await setDoc(doc(db, 'artifacts', appId, 'users', userId, 'fc_pro', 'save4'), { state, inventory, squad });
+            setTimeout(() => btn.innerText = "저장됨", 500);
+        } catch (e) { btn.innerText = "오류"; }
+    }
+
+    window.manualSave = saveData;
+    initApp();
+
+    // --- 시각적 피드백 효과 ---
+    window.triggerTokenFlash = function(id) {
+        const el = document.getElementById(id);
+        if(el) {
+            el.classList.remove('flash-update');
+            void el.offsetWidth; // 브라우저 렌더링 강제 업데이트
+            el.classList.add('flash-update');
+        }
+    }
+
+    // --- 커스텀 알림 시스템 ---
+    window.customAlert = function(msg, title = "알림") {
+        document.getElementById('custom-alert-title').innerText = title;
+        document.getElementById('custom-alert-msg').innerText = msg;
+        document.getElementById('custom-alert-cancel').style.display = 'none';
+        document.getElementById('custom-alert-modal').classList.add('show');
+        document.getElementById('custom-alert-confirm').onclick = () => {
+            document.getElementById('custom-alert-modal').classList.remove('show');
+        };
+    };
+
+    window.alert = function(msg) {
+        window.customAlert(msg);
+    };
+
+    window.customConfirm = function(msg, onConfirm, title = "확인") {
+        document.getElementById('custom-alert-title').innerText = title;
+        document.getElementById('custom-alert-msg').innerText = msg;
+        document.getElementById('custom-alert-cancel').style.display = 'block';
+        document.getElementById('custom-alert-modal').classList.add('show');
+        
+        document.getElementById('custom-alert-confirm').onclick = () => {
+            document.getElementById('custom-alert-modal').classList.remove('show');
+            if(onConfirm) onConfirm();
+        };
+        document.getElementById('custom-alert-cancel').onclick = () => {
+            document.getElementById('custom-alert-modal').classList.remove('show');
+        };
+    };
+
+    // --- View Routing ---
+    window.switchTab = function(tabId) {
+        document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        
+        const activeBtn = document.querySelector(`.nav-btn[onclick*="${tabId}"]`);
+        if (activeBtn) activeBtn.classList.add('active');
+        
+        if (tabId === 'tab-inventory') { document.getElementById('badge-inv').style.display = 'none'; renderInventory(); }
+        if (tabId === 'tab-squad') renderSquads();
+        if (tabId === 'tab-enhance') renderEnhanceList();
+        if (tabId === 'tab-train') renderTrainList();
+    };
+
+    window.refreshAllUI = function() {
+        document.getElementById('ui-coins').innerText = state.coins.toLocaleString();
+        document.getElementById('ui-tokens').innerText = state.tokens.toLocaleString();
+        document.getElementById('ui-traintokens').innerText = state.trainTokens.toLocaleString();
+        
+        let currentTier = TIERS[0], nextTier = TIERS[1];
+        for(let i=0; i<TIERS.length; i++) { if(state.lp >= TIERS[i].req) { currentTier = TIERS[i]; nextTier = TIERS[i+1] || TIERS[i]; } }
+        document.getElementById('ui-league-name').innerText = currentTier.name;
+        document.getElementById('ui-lp').innerText = state.lp + " LP";
+        document.getElementById('ui-lp-next').innerText = nextTier.req;
+        let pct = nextTier.req > currentTier.req ? ((state.lp - currentTier.req) / (nextTier.req - currentTier.req)) * 100 : 100;
+        document.getElementById('ui-lp-bar').style.width = Math.min(100, Math.max(0, pct)) + "%";
+
+        document.getElementById('ui-squad-cnt').innerText = squad.length;
+        document.getElementById('ui-squad-max').innerText = state.maxSquadSize;
+
+        let today = new Date().toDateString();
+        let attDay = state.attendanceDay || 0;
+        let isClaimedToday = (state.lastDailyReq === today);
+        let dailyBtn = document.getElementById('btn-daily-claim');
+        let dailyDesc = document.getElementById('daily-desc');
+
+        if (attDay >= 14) {
+            dailyDesc.innerHTML = `<span style="color:var(--success);">14일 특별 출석을 모두 완료했습니다!</span>`;
+            dailyBtn.innerText = "수령 완료"; dailyBtn.disabled = true;
+        } else {
+            let nextReward = DAILY_REWARDS[attDay];
+            dailyDesc.innerHTML = `오늘의 보상 (<b>${attDay + 1}일차</b>): <br><span style="color:var(--gold); font-weight:bold;">${nextReward.desc}</span>`;
+            if (isClaimedToday) { dailyBtn.innerText = "내일 다시 오세요"; dailyBtn.disabled = true; }
+            else { dailyBtn.innerText = "보상 수령하기"; dailyBtn.disabled = false; }
+        }
+
+        renderStore(); renderInventory(); calcTeamOVR();
+    }
+
+    function calcTeamOVR() {
+        let starters = squad.filter(s => s.isStart);
+        let ovr = 0, synergy = 0; let synText = "";
+        if(starters.length > 0) {
+            let sum = starters.reduce((acc, p) => acc + (p.baseOvr || 0) + ((p.enhance||0)*2) + (p.train||0), 0);
+            ovr = Math.floor(sum / starters.length);
+            if(starters.length < 11) ovr = Math.floor(ovr * (starters.length/11));
+            
+            let iconC = starters.filter(p=>p.tier==='ICON').length;
+            let totyC = starters.filter(p=>p.tier==='TOTY').length;
+            if(iconC >= 3) { synergy += 4; synText += `<span class="synergy-tag">👑 전설의 귀환 (+4)</span> `; }
+            if(totyC >= 5) { synergy += 2; synText += `<span class="synergy-tag">🌟 드림 팀 (+2)</span> `; }
+        }
+        
+        document.getElementById('ui-dash-ovr').innerText = ovr + synergy;
+        if(document.getElementById('ui-synergy')) document.getElementById('ui-synergy').innerHTML = synText;
+        return { ovr, synergy, total: ovr + synergy };
+    }
+
+    function buildCardHTML(p, mode) {
+        let eh = p.enhance || 0; let tr = p.train || 0;
+        let cOvr = (p.baseOvr || 0) + (eh*2) + tr; 
+        let ehClass = eh>=20?'eh-max':eh>=10?'eh-high':eh>=5?'eh-mid':'eh-low';
+        let badge = eh > 0 ? `<div class="enhance-tag ${ehClass}">+${eh}</div>` : '';
+        let trainStars = tr > 0 ? "★".repeat(tr) : ""; 
+
+        let actionHtml = '';
+        if(mode === 'squad-start') actionHtml = `<div class="card-actions"><button class="action-btn action-btn-danger" onclick="toggleStart('${p.uid}', false)">후보 내리기</button></div>`;
+        else if(mode === 'squad-res') actionHtml = `<div class="card-actions"><button class="action-btn" onclick="toggleStart('${p.uid}', true)">주전 올리기</button><button class="action-btn action-btn-danger" onclick="sellPlayer('${p.uid}')">방출</button></div>`;
+        else if(mode === 'enhance') actionHtml = `<div class="card-actions"><button class="action-btn" onclick="openEnhance('${p.uid}')">강화하기</button></div>`;
+        else if(mode === 'train') actionHtml = `<div class="card-actions"><button class="action-btn action-btn-train" onclick="openTrain('${p.uid}')">훈련하기</button></div>`;
+
+        return `
+            <div class="fut-card card-bg-${p.tier}">
+                ${badge}
+                <div class="fc-top"><div class="fc-ovr">${cOvr}</div><div class="fc-pos">${p.pos}</div></div>
+                <div class="fc-image"><div class="fc-image-silhouette">🏃</div></div>
+                <div class="fc-bottom">
+                    <div class="fc-stars">${trainStars}</div>
+                    <div class="fc-name">${p.name}</div>
+                    <div class="fc-stats">
+                        <div><span>PAC</span><strong>${(p.pac||0)+eh*2+tr}</strong></div><div><span>DRI</span><strong>${(p.dri||0)+eh*2+tr}</strong></div>
+                        <div><span>SHO</span><strong>${(p.sho||0)+eh*2+tr}</strong></div><div><span>DEF</span><strong>${(p.def||0)+eh*2+tr}</strong></div>
+                        <div><span>PAS</span><strong>${(p.pas||0)+eh*2+tr}</strong></div><div><span>PHY</span><strong>${(p.phy||0)+eh*2+tr}</strong></div>
+                    </div>
+                </div>
+                ${actionHtml}
+            </div>
+        `;
+    }
+
+    function renderStore() {
+        const container = document.getElementById('ui-store-list'); container.innerHTML = '';
+        BOXES.forEach(b => {
+            let currIcon = b.curr === 'coins' ? '💰' : '⚡';
+            container.innerHTML += `
+                <div class="shop-item">
+                    <div class="shop-info"><div class="shop-icon">📦</div><div><div class="shop-title">${b.name}</div><div class="shop-desc">${b.desc}</div></div></div>
+                    <button class="btn btn-dark" onclick="buyBox('${b.id}')">${currIcon} ${b.cost.toLocaleString()}</button>
+                </div>`;
+        });
+    }
+
+    window.buyTokens = function(type, cost) {
+        if (state.coins < cost) { alert("코인이 부족합니다!"); return; }
+        state.coins = Number(state.coins) - cost;
+        if (type === 'enhance') {
+            state.tokens = Number(state.tokens) + 100;
+            triggerTokenFlash('ui-tokens');
+        }
+        if (type === 'train') {
+            state.trainTokens = Number(state.trainTokens) + 100;
+            triggerTokenFlash('ui-traintokens');
+        }
+        triggerTokenFlash('ui-coins');
+        refreshAllUI(); saveData();
+    }
+
+    window.buyBox = function(id) {
+        const box = BOXES.find(b=>b.id===id);
+        if(state[box.curr] < box.cost) { 
+            let currName = box.curr === 'coins' ? '코인' : (box.curr === 'tokens' ? '강화 토큰' : '훈련 토큰');
+            alert(`${currName}이(가) 부족합니다! (필요: ${box.cost.toLocaleString()})`); 
+            return; 
+        }
+        state[box.curr] = Number(state[box.curr]) - box.cost;
+        
+        triggerTokenFlash(box.curr === 'coins' ? 'ui-coins' : (box.curr === 'tokens' ? 'ui-tokens' : 'ui-traintokens'));
+        
+        inventory[id] = (inventory[id] || 0) + 1;
+        document.getElementById('badge-inv').style.display = 'block';
+        refreshAllUI(); saveData();
+        alert(`${box.name} 구매 완료! [보관함]을 확인해주세요.`);
+    }
+
+    window.expandStorage = function() {
+        if(state.tokens < 500) { alert("강화 토큰이 부족합니다!"); return; }
+        state.tokens = Number(state.tokens) - 500; 
+        state.maxSquadSize += 10;
+        triggerTokenFlash('ui-tokens');
+        refreshAllUI(); saveData(); 
+        alert("보관함이 확장되었습니다.");
+    }
+
+    function renderInventory() {
+        const container = document.getElementById('ui-inv-list'); container.innerHTML = '';
+        let hasItem = false;
+        BOXES.forEach(b => {
+            if(inventory[b.id] > 0) {
+                hasItem = true;
+                container.innerHTML += `
+                    <div class="shop-item">
+                        <div class="shop-info"><div class="shop-icon">🎁</div><div><div class="shop-title">${b.name}</div><div class="shop-desc">보유: ${inventory[b.id]}개</div></div></div>
+                        <div style="display:flex; gap:10px;">
+                            <button class="btn btn-dark" onclick="openPack('${b.id}', 1)">1개 개봉</button>
+                            ${inventory[b.id] > 1 ? `<button class="btn btn-primary" onclick="openPack('${b.id}', ${inventory[b.id]})">모두 개봉</button>` : ''}
+                        </div>
+                    </div>`;
+            }
+        });
+        if(!hasItem) container.innerHTML = `<div style="text-align:center; padding: 40px; color:var(--text-muted);">보유한 상자가 없습니다.</div>`;
+    }
+
+    window.playIconAlert = async function() {
+        const alertDiv = document.getElementById('icon-alert');
+        if(!alertDiv) return;
+        alertDiv.style.display = 'flex';
+        await new Promise(r => setTimeout(r, 2500));
+        alertDiv.style.display = 'none';
+    }
+
+    window.openPack = async function(id, count = 1) {
+        const box = BOXES.find(b=>b.id===id);
+        if(!box || inventory[id] <= 0) return;
+
+        let availableSpace = state.maxSquadSize - squad.length;
+        let maxAffordableBoxes = Math.floor(availableSpace / box.pulls);
+        let actualCount = Math.min(count, inventory[id], maxAffordableBoxes);
+
+        if (actualCount <= 0) { 
+            alert(`스쿼드 보관함이 꽉 찼습니다! (여유 공간: ${availableSpace}칸)\n필요 없는 선수를 방출하거나 라커룸을 확장해주세요.`); 
+            return; 
+        }
+        if (actualCount < count) {
+            alert(`스쿼드 공간이 부족하여 가능한 최대치인 ${actualCount}개의 상자만 개봉합니다.`);
+        }
+
+        inventory[id] -= actualCount; renderInventory();
+        const results = []; let startersCount = squad.filter(x=>x.isStart).length;
+        let totalPulls = actualCount * box.pulls;
+        let hasIcon = false;
+
+        for(let i=0; i < totalPulls; i++) {
+            let tier = "SILVER"; let r = Math.random()*100, sum = 0;
+            for(let t in box.rates) { sum += box.rates[t]; if(r <= sum) { tier = t; break; } }
+            if (tier === 'ICON') hasIcon = true;
+
+            let pool = playersDB.filter(p => p.tier === tier);
+            let pData = pool[Math.floor(Math.random()*pool.length)];
+            let newP = { ...pData, uid: Math.random().toString(36).substring(2,9), enhance: 0, train: 0, isStart: startersCount < 11 };
+            if(newP.isStart) startersCount++;
+            squad.push(newP); results.push(newP);
+        }
+
+        if (hasIcon) { await window.playIconAlert(); }
+
+        document.getElementById('pack-title').innerText = totalPulls > 1 ? `🎁 ${box.name} ${actualCount}개 개봉! (${totalPulls}명)` : `🎉 ${box.name} 개봉!`;
+        const container = document.getElementById('pack-cards-container'); container.innerHTML = '';
+        
+        let renderLimit = 30;
+        results.slice(0, renderLimit).forEach((p, idx) => {
+            container.innerHTML += `<div class="pack-card-wrap" style="animation-delay: ${Math.min(idx*0.05, 1.5)}s">${buildCardHTML(p, 'none')}</div>`;
+        });
+        if (results.length > renderLimit) container.innerHTML += `<div style="width:100%; text-align:center; color:var(--gold); font-weight:bold; margin-top:20px; padding:20px;">...외 ${results.length - renderLimit}명 획득!</div>`;
+
+        document.getElementById('modal-pack').classList.add('show');
+        refreshAllUI(); renderSquads(); saveData();
+    }
+
+    window.closeModal = function(id) { document.getElementById(id).classList.remove('show'); }
+
+    function renderSquads() {
+        let starts = squad.filter(s=>s.isStart).sort((a,b)=>(b.baseOvr+(b.enhance*2)+(b.train||0))-(a.baseOvr+(a.enhance*2)+(a.train||0)));
+        let res = squad.filter(s=>!s.isStart).sort((a,b)=>(b.baseOvr+(b.enhance*2)+(b.train||0))-(a.baseOvr+(a.enhance*2)+(a.train||0)));
+        document.getElementById('ui-starter-cnt').innerText = `(${starts.length}/11)`;
+        document.getElementById('ui-starting-grid').innerHTML = starts.map(p=>buildCardHTML(p, 'squad-start')).join('');
+        document.getElementById('ui-reserve-grid').innerHTML = res.map(p=>buildCardHTML(p, 'squad-res')).join('');
+        calcTeamOVR();
+    }
+
+    window.toggleStart = function(uid, isStart) {
+        let p = squad.find(x=>x.uid===uid);
+        if(isStart && squad.filter(x=>x.isStart).length >= 11) { alert("주전 명단이 꽉 찼습니다."); return; }
+        if(p) p.isStart = isStart; renderSquads(); saveData();
+    }
+
+    window.sellPlayer = function(uid) {
+        let p = squad.find(x=>x.uid===uid); if(!p) return;
+        let price = p.tier==='ICON'?2000:p.tier==='TOTY'?800:p.tier==='GOLD'?200:50;
+        
+        window.customConfirm(`${p.name} 방출 시 ${price} 코인을 획득합니다.\n정말 방출하시겠습니까?`, () => {
+            state.coins = Number(state.coins) + price; 
+            squad = squad.filter(x=>x.uid!==uid);
+            document.getElementById('ui-squad-cnt').innerText = squad.length; 
+            refreshAllUI(); renderSquads(); saveData();
+            window.customAlert(`방출 완료. (+${price} 코인)`);
+        });
+    }
+    
+    window.sellAllReserves = function() {
+        let reserves = squad.filter(x => !x.isStart);
+        if(reserves.length === 0) { alert("방출할 후보 선수가 없습니다."); return; }
+        
+        window.customConfirm(`후보 선수 ${reserves.length}명을 모두 일괄 방출하시겠습니까?\n(선수 등급에 따라 코인이 자동 계산되어 지급됩니다.)`, () => {
+            let earned = 0;
+            reserves.forEach(p => { earned += p.tier==='ICON'?2000:p.tier==='TOTY'?800:p.tier==='GOLD'?200:50; });
+            state.coins = Number(state.coins) + earned;
+            squad = squad.filter(x => x.isStart);
+            document.getElementById('ui-squad-cnt').innerText = squad.length; 
+            refreshAllUI(); renderSquads(); saveData();
+            window.customAlert(`일괄 방출 완료! 총 ${earned.toLocaleString()} 코인을 획득했습니다.`);
+        });
+    }
+
+    let trainTarget = null;
+    let trainReqId;
+    let cursorX = 0;
+    let cursorDir = 1;
+    let isTrainingActive = false;
+
+    function renderTrainList() {
+        let sorted = [...squad].sort((a,b)=>b.baseOvr-a.baseOvr);
+        document.getElementById('ui-train-grid').innerHTML = sorted.map(p=>buildCardHTML(p, 'train')).join('');
+    }
+
+    window.openTrain = function(uid) {
+        let p = squad.find(x=>x.uid===uid);
+        if((p.train||0) >= 5) { alert("최대 훈련 등급(5성)입니다!"); return; }
+        trainTarget = p;
+        document.getElementById('tr-card-view').innerHTML = buildCardHTML(p, 'none');
+        document.getElementById('btn-train-action').innerText = "훈련 시작 (50 토큰)";
+        document.getElementById('btn-train-action').style.background = "";
+        isTrainingActive = false;
+        cursorX = 0; document.getElementById('train-cursor').style.left = "0%";
+        document.getElementById('modal-train').classList.add('show');
+    }
+
+    window.actionTrainGame = function() {
+        if(!isTrainingActive) {
+            if(state.trainTokens < 50) { 
+                alert(`훈련 토큰이 부족합니다!\n(필요: 50 / 보유: ${state.trainTokens})`); 
+                return; 
+            }
+            state.trainTokens = Number(state.trainTokens) - 50; 
+            refreshAllUI(); 
+            triggerTokenFlash('ui-traintokens');
+            saveData();
+            
+            isTrainingActive = true;
+            document.getElementById('btn-train-action').innerText = "🛑 타이밍 맞춰서 정지!";
+            document.getElementById('btn-train-action').style.background = "linear-gradient(135deg, #ef4444, #b91c1c)";
+            document.getElementById('btn-train-close').disabled = true;
+            
+            cancelAnimationFrame(trainReqId);
+            let speed = 1.5 + ((trainTarget.train||0) * 0.5); 
+            
+            function loop() {
+                cursorX += speed * cursorDir;
+                if(cursorX > 100) { cursorX = 100; cursorDir = -1; }
+                if(cursorX < 0) { cursorX = 0; cursorDir = 1; }
+                document.getElementById('train-cursor').style.left = cursorX + '%';
+                trainReqId = requestAnimationFrame(loop);
+            }
+            loop();
+        } else {
+            cancelAnimationFrame(trainReqId);
+            isTrainingActive = false;
+            document.getElementById('btn-train-close').disabled = false;
+            
+            let result = ''; let boost = 0;
+            if(cursorX >= 45 && cursorX <= 55) { result = '🎉 대성공!'; boost = 2; }
+            else if(cursorX >= 30 && cursorX <= 70) { result = '✨ 성공'; boost = 1; }
+            else { result = '💥 실패...'; boost = 0; }
+            
+            alert(`[정지 위치: ${cursorX.toFixed(1)}%]\n${result}`);
+            
+            if(boost > 0) {
+                trainTarget.train = (trainTarget.train || 0) + boost;
+                if(trainTarget.train > 5) trainTarget.train = 5;
+                document.getElementById('tr-card-view').innerHTML = buildCardHTML(trainTarget, 'none');
+            }
+            document.getElementById('btn-train-action').innerText = "다시 훈련 (50 토큰)";
+            document.getElementById('btn-train-action').style.background = "";
+            renderTrainList(); saveData();
+        }
+    }
+    window.closeTrainModal = function() { closeModal('modal-train'); }
+
+    let ehTarget = null;
+    function renderEnhanceList() {
+        let sorted = [...squad].sort((a,b)=>b.baseOvr-a.baseOvr);
+        document.getElementById('ui-enhance-grid').innerHTML = sorted.map(p=>buildCardHTML(p, 'enhance')).join('');
+    }
+
+    window.openEnhance = function(uid) {
+        let p = squad.find(x=>x.uid===uid);
+        if(!p) return;
+        if(p.enhance >= 20) { alert("최대 레벨(+20)입니다."); return; }
+        ehTarget = p;
+        document.getElementById('eh-card-left').innerHTML = buildCardHTML(p, 'none');
+        document.getElementById('eh-card-right').innerHTML = buildCardHTML({...p, enhance: p.enhance+1}, 'none');
+        let cost = (p.tier==='ICON'?50:p.tier==='TOTY'?20:10) * ((p.enhance||0)+1);
+        let rate = Math.max(5, 100 - ((p.enhance||0)*5));
+        document.getElementById('eh-cost').innerText = cost + " 토큰"; 
+        document.getElementById('eh-rate').innerText = rate + "%";
+        document.getElementById('btn-do-enhance').disabled = state.tokens < cost;
+        document.getElementById('modal-enhance').classList.add('show');
+    }
+
+    // 🌟 강화 토큰 소모 무응답 오류 완벽 픽스 🌟
+    window.attemptEnhance = async function() {
+        let p = ehTarget; 
+        let cost = (p.tier==='ICON'?50:p.tier==='TOTY'?20:10) * ((p.enhance||0)+1);
+        
+        // 토큰 부족 시 침묵하던 현상을 Alert 창으로 피드백하도록 수정
+        if(state.tokens < cost) { 
+            alert(`강화 토큰이 부족합니다!\n(필요: ${cost} / 보유: ${state.tokens})`); 
+            return; 
+        }
+        
+        // 안전한 차감 및 시각적 애니메이션 피드백 적용
+        state.tokens = Number(state.tokens) - cost; 
+        refreshAllUI();
+        triggerTokenFlash('ui-tokens'); 
+        
+        let rate = Math.max(5, 100 - ((p.enhance||0)*5)); 
+        let success = (Math.random()*100) <= rate;
+        
+        const btn = document.getElementById('btn-do-enhance'); 
+        btn.disabled = true; 
+        btn.innerText = "강화 연출 중...";
+        
+        await new Promise(r=>setTimeout(r, 800));
+        
+        if(success) { 
+            p.enhance++; 
+            alert(`✨ 강화 성공! [${p.name}] 선수가 +${p.enhance}강이 되었습니다.`); 
+            closeModal('modal-enhance'); 
+        } else { 
+            p.enhance = Math.max(0, p.enhance-1); 
+            alert(`💥 강화 실패... 1단계 하락하여 +${p.enhance}강이 되었습니다.`); 
+            closeModal('modal-enhance'); 
+        }
+        
+        btn.disabled = false; 
+        btn.innerText = "강화 시도";
+        renderEnhanceList(); 
+        saveData();
+    }
+
+    let simTimer = null, matchMins = 0;
+    let simStats = { myScore:0, enScore:0, myPos:50, enPos:50, mySho:0, enSho:0 };
+    let curTactic = 'normal';
+    
+    window.setTactic = function(t) { 
+        curTactic = t; 
+        document.getElementById('btn-tac-atk').classList.remove('tactic-active-atk');
+        document.getElementById('btn-tac-def').classList.remove('tactic-active-def');
+        if(t === 'atk') { document.getElementById('btn-tac-atk').classList.add('tactic-active-atk'); addMatchLog(matchMins, "📣 [감독 지시] 전원 공격!", "ml-tactic"); } 
+        else if(t === 'def') { document.getElementById('btn-tac-def').classList.add('tactic-active-def'); addMatchLog(matchMins, "📣 [감독 지시] 수비 강화!", "ml-tactic"); }
+    }
+
+    window.initMatch = function() {
+        if(squad.filter(s=>s.isStart).length < 11) { alert("주전 11명을 구성해야 합니다."); return; }
+        document.getElementById('match-ready-view').style.display = 'none'; document.getElementById('match-engine-view').style.display = 'flex';
+        let myTeam = calcTeamOVR(); let enOvr = myTeam.total + Math.floor(Math.random()*15)-5;
+        document.getElementById('sim-ovr-my').innerText = myTeam.total; document.getElementById('sim-ovr-enemy').innerText = enOvr;
+        document.getElementById('sim-score-my').innerText = "0"; document.getElementById('sim-score-enemy').innerText = "0"; document.getElementById('sim-logs').innerHTML = '';
+        document.getElementById('btn-tac-atk').classList.remove('tactic-active-atk'); document.getElementById('btn-tac-def').classList.remove('tactic-active-def');
+        simStats = { myScore:0, enScore:0, myPos:50, enPos:50, mySho:0, enSho:0 }; matchMins = 0; curTactic = 'normal'; updateMatchStatsUI();
+        simTimer = setInterval(() => runMatchTick(myTeam.total, enOvr), 100); 
+    }
+
+    function runMatchTick(myOvr, enOvr) {
+        matchMins++; document.getElementById('sim-time').innerText = matchMins + "'";
+        let posMod = (myOvr - enOvr)*0.5; if(curTactic === 'atk') posMod += 5; if(curTactic === 'def') posMod -= 5;
+        simStats.myPos = Math.max(20, Math.min(80, 50 + posMod + (Math.random()*10-5))); simStats.enPos = 100 - simStats.myPos;
+        let bx = simStats.enPos; document.getElementById('sim-ball').style.left = `calc(${bx}% - 8px)`; document.getElementById('sim-ball').style.top = `calc(${20 + Math.random()*60}% - 8px)`;
+
+        if(Math.random()*100 < 5) { 
+            let isMyAttack = Math.random()*100 < simStats.myPos;
+            if(isMyAttack) {
+                simStats.mySho++;
+                if(Math.random()*100 < 30 + (myOvr-enOvr) + (curTactic==='atk'?10:-10)) { simStats.myScore++; addMatchLog(matchMins, "🔥 환상적인 슈팅! GOAL!!!", "ml-goal"); } 
+                else { addMatchLog(matchMins, "아쉬운 슈팅, 빗나갑니다.", "ml-system"); }
+            } else {
+                simStats.enSho++;
+                if(Math.random()*100 < 30 - (myOvr-enOvr) + (curTactic==='def'?-15:5)) { simStats.enScore++; addMatchLog(matchMins, "💥 수비 붕괴, 실점합니다.", "ml-danger"); } 
+                else { addMatchLog(matchMins, "상대 슈팅을 막아냅니다!", "ml-system"); }
+            }
+        }
+        updateMatchStatsUI();
+        if(matchMins >= 90) { clearInterval(simTimer); addMatchLog(matchMins, "경기 종료 휘슬이 울립니다.", "ml-system"); setTimeout(showMatchResult, 1000); }
+    }
+
+    function updateMatchStatsUI() {
+        document.getElementById('sim-score-my').innerText = simStats.myScore; document.getElementById('sim-score-enemy').innerText = simStats.enScore;
+        document.getElementById('stat-pos-my').innerText = Math.round(simStats.myPos); document.getElementById('stat-pos-en').innerText = Math.round(simStats.enPos);
+        document.getElementById('bar-pos-my').style.width = simStats.myPos + "%"; document.getElementById('bar-pos-en').style.width = simStats.enPos + "%";
+        document.getElementById('stat-sho-my').innerText = simStats.mySho; document.getElementById('stat-sho-en').innerText = simStats.enSho;
+        let totSho = Math.max(1, simStats.mySho + simStats.enSho);
+        document.getElementById('bar-sho-my').style.width = (simStats.mySho/totSho*100) + "%"; document.getElementById('bar-sho-en').style.width = (simStats.enSho/totSho*100) + "%";
+    }
+
+    function addMatchLog(m, text, cls) {
+        const log = document.getElementById('sim-logs'); log.innerHTML += `<div><span style="color:var(--primary); font-weight:bold; margin-right:8px;">[${m}']</span><span class="${cls}">${text}</span></div>`; log.scrollTop = log.scrollHeight;
+    }
+
+    function showMatchResult() {
+        let resCoin=0, resToken=0, resTrainToken=0, resLp=0, title="";
+        if(simStats.myScore > simStats.enScore) { title = "VICTORY"; resCoin = 3000; resToken = 20; resTrainToken = 50; resLp = 30; document.getElementById('res-title').style.color = "var(--success)"; } 
+        else if(simStats.myScore === simStats.enScore) { title = "DRAW"; resCoin = 1000; resToken = 5; resTrainToken = 20; resLp = 5; document.getElementById('res-title').style.color = "var(--text-muted)"; } 
+        else { title = "DEFEAT"; resCoin = 500; resToken = 1; resTrainToken = 5; resLp = -15; document.getElementById('res-title').style.color = "var(--danger)"; }
+        
+        state.coins = Number(state.coins) + resCoin; 
+        state.tokens = Number(state.tokens) + resToken; 
+        state.trainTokens = Number(state.trainTokens) + resTrainToken; 
+        state.lp = Math.max(0, state.lp + resLp);
+        
+        document.getElementById('res-title').innerText = title; document.getElementById('res-coin').innerText = `+${resCoin} 코인`;
+        document.getElementById('res-token').innerText = `+${resToken} 강화토큰`; document.getElementById('res-train').innerText = `+${resTrainToken} 훈련토큰`; document.getElementById('res-lp').innerText = `${resLp > 0 ? '+'+resLp : resLp} LP`;
+        document.getElementById('match-result-overlay').style.display = 'flex'; saveData(); refreshAllUI();
+    }
+
+    window.endMatch = function() { document.getElementById('match-result-overlay').style.display = 'none'; document.getElementById('match-engine-view').style.display = 'none'; document.getElementById('match-ready-view').style.display = 'block'; }
+    
+    window.claimDaily = function() {
+        let today = new Date().toDateString();
+        if(state.lastDailyReq === today) { alert("오늘은 이미 수령했습니다."); return; }
+        if(state.attendanceDay >= 14) { alert("14일 출석을 모두 완료했습니다."); return; }
+
+        let reward = DAILY_REWARDS[state.attendanceDay];
+        let msg = `[${state.attendanceDay + 1}일차 출석 보상]\n`;
+
+        if(reward.type === 'coin') { state.coins = Number(state.coins) + reward.amount; msg += `${reward.amount.toLocaleString()} 코인을 획득했습니다!`; } 
+        else if(reward.type === 'token') { state.tokens = Number(state.tokens) + reward.amount; msg += `${reward.amount.toLocaleString()} 강화 토큰을 획득했습니다!`; } 
+        else if(reward.type === 'trainToken') { state.trainTokens = Number(state.trainTokens) + reward.amount; msg += `${reward.amount.toLocaleString()} 훈련 토큰을 획득했습니다!`; }
+        else if(reward.type === 'box') { inventory[reward.boxId] = (inventory[reward.boxId] || 0) + 1; document.getElementById('badge-inv').style.display = 'block'; msg += `${BOXES.find(b=>b.id===reward.boxId).name} 1개를 획득했습니다!`; } 
+        else if(reward.type === 'mixed') { 
+            if(reward.coin) state.coins = Number(state.coins) + reward.coin; 
+            if(reward.token) state.tokens = Number(state.tokens) + reward.token; 
+            if(reward.boxId) { inventory[reward.boxId] = (inventory[reward.boxId] || 0) + 1; document.getElementById('badge-inv').style.display = 'block'; } 
+            msg += `${reward.desc} 획득 완료!`; 
+        }
+
+        state.attendanceDay++; state.lastDailyReq = today; refreshAllUI(); saveData(); alert(msg);
+    }
+</script>
+</body>
+</html>
